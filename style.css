@@ -27,6 +27,22 @@ body{
     justify-content: center;
     align-items: center;
 }
+
+#noise {
+    z-index: 1;
+    position: fixed;
+    margin: 0;
+    width: calc(100vw + 500px);
+    height: calc(100vh + 500px);
+    background-image: url(./bilder/whitenoise.png);
+    background-size: 500px;
+
+
+    pointer-events: none;
+    opacity: 0.1;
+    mix-blend-mode: overlay;
+}
+
 .BTN{
     font-size: xx-large;
     margin-top: 60px;

@@ -304,6 +304,11 @@ const TrueChangePicture = (currentState, frames) => {
         }
     });
 }
+
+function toggleNoise() {
+    document.getElementById("noise").classList.toggle("isHidden")
+}
+
 const toggleKamera = (kameraState) => {
     kameraState.oppe = !kameraState.oppe
     dørKnapper.classList.toggle("isHidden")
@@ -315,6 +320,7 @@ const toggleKamera = (kameraState) => {
     }else{
         TrueChangePicture(currentState, bilder)
     }
+    toggleNoise();
 }
 
 const stateSwitch = (state, key) => {
@@ -430,6 +436,25 @@ const oppdaterBilde = () => {
     }
 }
 
+
+let noise = document.getElementById("noise");
+
+function Random() {
+    return Math.round(Math.random()*500)
+}
+
+function RandomizePosition() {
+    noise.style.top = ""+Random()-500+"px"
+    noise.style.left = ""+Random()-500+"px"
+    console.log("nih")
+}
+
+
+
+
+
+
+
 randomMovmentOfEnemy("fisk", 20 )
 randomMovmentOfEnemy("kriger", 20)
 randomMovmentOfEnemy("monster", 20)
@@ -472,3 +497,6 @@ cam5knapp.addEventListener("click", ()=>{
 cam6knapp.addEventListener("click", ()=>{
     byttKameraVinkel("rom6")
 })
+
+
+const intervalId = setInterval(RandomizePosition, 83.33/2);
