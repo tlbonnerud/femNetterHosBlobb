@@ -1,0 +1,161 @@
+#main{
+    /* background-color: blue; */
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+body{
+    margin: 0;
+}
+#skjermDisp {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+#skjerm{
+    user-select: none;
+    /* background-color: black; */
+    width: 100%;
+    position: relative;
+    display: inline-block;
+    aspect-ratio: 16/9;
+    border: 2px solid rgb(235, 0, 0);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.BTN{
+    font-size: xx-large;
+    margin-top: 60px;
+    padding: 12px 20px 12px 20px;
+    border-radius: 8px;
+    background-color: coral;
+    box-shadow: 0px 10px 0 0 rgb(195, 82, 41);
+    /* box-shadow: 3px 10px 0 3px rgb(195, 82, 41); */
+    box-shadow: 10;
+    transition: ease 0.1s;
+    user-select: none;
+    cursor: pointer;
+    margin: 15px;
+
+}
+
+.BTN:active{
+    transform: translateY(6px);
+    box-shadow: 0px 4px 0 0 rgb(195, 82, 41);
+
+}
+#knapper{
+    display: flex;
+    flex-direction: row;
+}
+/* #lysKnapp:hover{
+    transform: scale(10%);
+    box-shadow: 0px 16px 0 0 rgb(195, 82, 41);
+} */
+
+
+
+.veggknapper{
+    /* background: rgba(232, 121, 249, 0.3); */
+    position: absolute;
+    inset: 0;
+    border: none;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+}
+
+#Ldør {
+    clip-path: polygon(
+        5.5% 41.7%,  /* Top-left corner */
+        7.3% 41.1%,  /* Top-right corner */
+        7.6% 48%,    /* Bottom-right corner */
+        5.5% 49.3%     /* Bottom-left corner */
+    );
+}
+#Llys {
+    clip-path: polygon(
+        5.8% 51.7%,  /* Top-left corner */
+        7.7% 51.4%,  /* Top-right corner */
+        7.8% 58.3%,    /* Bottom-right corner */
+        5.9% 59.3%     /* Bottom-left corner */
+    );
+
+}
+#Hdør {
+    clip-path: polygon(
+        94.9% 41.5%,  /* Top-right corner */
+        92.9% 41.1%,  /* Top-left corner */
+        92.5% 48.3%,     /* Bottom-left corner */
+        94.6% 49.3%    /* Bottom-right corner */
+    );
+}
+#Hlys {
+    clip-path: polygon(
+        94.5% 51.7%,  /* Top-right corner */
+        92.6% 51.3%,  /* Top-left corner */
+        92.5% 58.6%,     /* Bottom-left corner */
+        94.3% 59.3%    /* Bottom-right corner */
+    );
+
+}
+
+#kamera{
+    width: 40%;
+    height: 10%;
+    position: absolute;
+    top: 90%;
+    left: 30%;
+    background-color: grey;
+    /* opacity: 10%; */
+    transition: 4ms;
+    transition: ease-out;
+
+}
+
+.KartKnapper{
+    position: absolute;
+    width: 4%;
+    height: 4%;
+    background-color: blue;
+}
+#kamera:hover{
+    transform: scale(110%);
+    /* width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0; */
+
+}
+#kart{
+    position: absolute;
+    width: 30%;
+    aspect-ratio: 1000 / 820;
+    background-image: url("bilder/kart.png");
+    background-size: 100% 100%;
+    left: 0;
+    top: calc(69%*820/1000);
+}
+#kartkanppHolder{
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+#cam1, #cam2, #cam3, #cam5, #cam6{
+    position: absolute;
+    width: 9%;
+    height: 9.76%;
+    cursor: pointer;
+}
+#cam1{ left: 45.5%; top: 12.2%; }
+#cam2{ left: 23.5%; top: 37.8%; }
+#cam3{ left: 16.5%; top: 59.15%; }
+#cam5{ left: 67.5%; top: 37.8%; }
+#cam6{ left: 74.5%; top: 59.15%; }
+.isHidden{
+    display: none;
+}
