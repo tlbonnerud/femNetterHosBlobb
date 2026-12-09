@@ -237,5 +237,29 @@ body{
 #cam5{ left: 67.5%; top: 37.8%; }
 #cam6{ left: 74.5%; top: 59.15%; }
 .isHidden{
-    display: none;
+    display: none !important;
+
+}
+
+#startGameOverlay{
+    position: fixed;
+    top: 0;
+    z-index: 100;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(128, 128, 128, 0.428);
+    /* opacity: 70%; */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    
+
+}
+
+#startGame{
+    color: white;
+    font-size: 1000%;
+    font-weight: bolder;
+
 }
