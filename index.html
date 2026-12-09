@@ -6,7 +6,22 @@
     <title>FNAB</title>
     <link rel="stylesheet" href="style.css">
 </head>
-<body> 
+<body>
+    <div id="noise" class="isHidden"></div>
+    <div id="overlay">
+        <div id="battery">
+            <div id="batteryUsage">
+                <div></div>
+                <div class="isHidden"></div>
+                <div class="isHidden"></div>
+                <div class="isHidden"></div>
+            </div>
+            <p id="batteryPercentage">100%</p>
+        </div>
+        <p id="time">
+            12 AM
+        </p>
+    </div>
     <div id="main">
 
         <div id="skjerm">
@@ -33,5 +48,5 @@
     </div>
 
 </body>
-<script src="script.js"></script>
+<script type="module" src="script.js"></script>
 </html>

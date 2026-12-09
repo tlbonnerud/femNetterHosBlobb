@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&display=swap');
+
 #main{
     /* background-color: blue; */
     width: 100vw;
@@ -27,6 +29,22 @@ body{
     justify-content: center;
     align-items: center;
 }
+
+#noise {
+    z-index: 1;
+    position: fixed;
+    margin: 0;
+    width: calc(100vw + 500px);
+    height: calc(100vh + 500px);
+    background-image: url(./bilder/whitenoise.png);
+    background-size: 500px;
+
+
+    pointer-events: none;
+    opacity: 0.1;
+    mix-blend-mode: overlay;
+}
+
 .BTN{
     font-size: xx-large;
     margin-top: 60px;
@@ -58,6 +76,68 @@ body{
 } */
 
 
+
+#overlay {
+    position: fixed;
+    width: 100vw;
+    height: 100vh;
+
+    pointer-events: none;
+    z-index: 999;
+
+    box-sizing: border-box;
+    padding: 40px 20px;
+
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+#overlay > #battery {
+    background-color: none;
+
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+
+    width: max-content;
+    height: max-content;
+
+    gap: 16px;
+
+
+}
+
+#battery > div {
+    border: 4px white solid;
+    box-sizing: border-box;
+    padding: 4px;
+    border-radius: 0px;
+
+    width: 80px;
+    height: 40px;
+
+    display: flex;
+    flex-direction: row;
+    justify-content: start;
+    align-items: center;
+    gap: 5px;
+}
+
+#battery > div > * {
+    background-color: white;
+    height: 100%;
+    width: 20%;
+}
+
+#overlay p {
+    margin: 0;
+    color: white;
+    font-family: "Google Sans", sans-serif;
+    font-size: 32px;
+    font-weight: bolder;
+}
 
 .veggknapper{
     /* background: rgba(232, 121, 249, 0.3); */

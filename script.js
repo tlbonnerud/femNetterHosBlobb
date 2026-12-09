@@ -21,16 +21,19 @@ let usage = 1
 let time = 0
 
 
-import { api } from "./api"
-import { game_id_string } from "./api"
+import { api, game_id_string } from "./api.js"
 
+let gameStarted = false
+let gameCompleted = false
 
-async function completeGame() {
+async function completeGame(score) {
+  if (!gameStarted || gameCompleted) return
+  gameCompleted = true
   try {
     await api.completeGame({
       body: {
         game_id: game_id_string,
-        score: finalScore,
+        score,
       },
       responseStyle: "data",
       throwOnError: true,
@@ -41,16 +44,9 @@ async function completeGame() {
     console.error(e, "Error completing game");
   }
 }
-window.addEventListener("beforeunload", (e) => {
-//   if (gameStarted && !gameOver) {
-//     gamePaused = true;
-    e.preventDefault();
-    e.returnValue = "";
-  }
-);
-async function startGame() {
-//   if (gameStarted) return;
 
+async function startGame() {
+  if (gameStarted) return
   try {
     await api.startGame({
       body: {
@@ -60,6 +56,7 @@ async function startGame() {
       throwOnError: true,
       credentials: "include",
     });
+    gameStarted = true
     console.log("Starting game");
   } catch (e) {
     if (e.detail === "Invalid Credentials") {
@@ -70,10 +67,10 @@ async function startGame() {
       alert("Du har brukt opp alle forsøkene dine!");
     }
     console.error(e, "Error starting game");
-    }
+  }
 }
 
-// i catch: e.detail === "Invalid Credentials"  ->  window.location.href = "/auth"
+
 
 const changePicture = (bilder,index) => {
     skjermDisp.src = bilder[index]
@@ -115,7 +112,7 @@ const timerInSeconds = (seconds) => {
             }
             // const secondsLeft = Math.ceil(remainingMS/1000)
             const secondsLeft = Math.floor(remainingMS/1000)
-            console.log(`secods left: ${secondsLeft}`)
+            console.log(`seconds left: ${secondsLeft}`)
 
         }, 250)
     })
@@ -357,6 +354,11 @@ const TrueChangePicture = (currentState, frames) => {
         }
     });
 }
+
+function toggleNoise() {
+    document.getElementById("noise").classList.toggle("isHidden")
+}
+
 const toggleKamera = (kameraState) => {
     kameraState.oppe = !kameraState.oppe
     dørKnapper.classList.toggle("isHidden")
@@ -368,6 +370,7 @@ const toggleKamera = (kameraState) => {
     }else{
         TrueChangePicture(currentState, bilder)
     }
+    toggleNoise();
 }
 
 const stateSwitch = (state, key) => {
@@ -457,18 +460,35 @@ const randomMovmentOfEnemy = async (navn, difficullity) => {
         console.log(navn, enemyPos[navn])
     }
 }
+
+const batteryPercentage = document.getElementById("batteryPercentage")
+
 const loosePower = async() => {
     while(true){
         await timerInSeconds(1)
         power -= usage
-        if(power < 0){
+        batteryPercentage.innerHTML = Math.max(0, Math.round((100/(timeLeftGame*1.5))*power)) + "%"
+        if(power <= 0){
             console.log("you lost")
             currentState.tomForStrøm = true
+            completeGame(timeClock)
+            return
         }
     }
 }
 
+const timeLeftDiv = document.getElementById("time")
+let timeClock = 0
 
+const updateTime = async() => {
+    while(true){
+        await timerInSeconds(timeLeftGame/6)
+        timeClock += 1
+        timeLeftDiv.innerHTML = timeClock + " AM"
+    }
+}
+
+updateTime()
 
 const byttKameraVinkel = (rom) => {
     kameraState.rom = rom
@@ -485,9 +505,29 @@ const oppdaterBilde = () => {
     }
 }
 
+
+let noise = document.getElementById("noise");
+
+function Random() {
+    return Math.round(Math.random()*500)
+}
+
+function RandomizePosition() {
+    noise.style.top = ""+Random()-500+"px"
+    noise.style.left = ""+Random()-500+"px"
+    console.log("nih")
+}
+
+
+
+
+
+
+
 randomMovmentOfEnemy("fisk", 20 )
 randomMovmentOfEnemy("kriger", 20)
 randomMovmentOfEnemy("monster", 20)
+startGame()
 loosePower()
 
 HdørKnapp.addEventListener("click", () => {
@@ -529,10 +569,4 @@ cam6knapp.addEventListener("click", ()=>{
 })
 
 
-
-// det som sier at spillet er ferdig {
-await api.completeGame({
-    body: { game_id: game_id_string, score: final_score },
-    responseStyle: "data", throwOnError: true, credentials: "include",
-});
-//  }
+const intervalId = setInterval(RandomizePosition, 83.33/2);
