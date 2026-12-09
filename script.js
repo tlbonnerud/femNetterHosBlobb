@@ -14,6 +14,7 @@ const cam2knapp = document.getElementById("cam2")
 const cam3knapp = document.getElementById("cam3")
 const cam6knapp = document.getElementById("cam6")
 const cam5knapp = document.getElementById("cam5")
+const startGameBTN = document.getElementById("startGameOverlay")
 let bilder1 = ["bilder/bilde1.jpeg", "bilder/bilde2.jpeg"];
 let timeLeftGame = 360
 let power = timeLeftGame*1.5
@@ -21,9 +22,68 @@ let usage = 1
 let time = 0
 let spillSlutt = localStorage.getItem("spillFerdig") === "true"
 let poengsum = 0
+let points = 0
 
 
+// import { api, game_id_string } from "./api.js"
+// let api = null
 
+let gameStarted = false
+let gameCompleted = false
+
+
+async function completeGame(score) {
+  if (!gameStarted || gameCompleted) return
+  gameCompleted = true
+  try {
+    await api.completeGame({
+      body: {
+        game_id: game_id_string,
+        score,
+      },
+      responseStyle: "data",
+      throwOnError: true,
+      credentials: "include",
+    });
+    console.log("Complete");
+  } catch (e) {
+    console.error(e, "Error completing game");
+  }
+}
+
+async function startGame() {
+  if (gameStarted) return
+  try {
+    await api.startGame({
+      body: {
+        game_id: game_id_string,
+      },
+      responseStyle: "data",
+      throwOnError: true,
+      credentials: "include",
+    });
+    gameStarted = true
+
+    console.log("Starting game");
+  } catch (e) {
+    if (e.detail === "Invalid Credentials") {
+      window.location.href = "/auth";
+      return;
+    }
+    if (e.detail === "You have no tries left for this game!") {
+      alert("Du har brukt opp alle forsøkene dine!");
+    }
+    console.error(e, "Error starting game");
+  }
+}
+
+startGameBTN.addEventListener("click", ()=>{
+    console.log("startGame!")
+    // startGameBTN.classList.toggle("isHidden")
+    startGameBTN.classList.toggle("isHidden")
+
+    // startGame()
+})
 
 
 const changePicture = (bilder,index) => {
@@ -444,10 +504,12 @@ const loosePower = async() => {
     while(!spillSlutt){
         await timerInSeconds(1)
         power -= usage
-        batteryPercentage.innerHTML = Math.round((100/(timeLeftGame*1.5))*power) + "%"
-        if(power < 0){
+        batteryPercentage.innerHTML = Math.max(0, Math.round((100/(timeLeftGame*1.5))*power)) + "%"
+        if(power <= 0){
             console.log("you lost")
             currentState.tomForStrøm = true
+            completeGame(timeClock)
+            return
         }
     }
 }
@@ -460,6 +522,12 @@ const updateTime = async() => {
         await timerInSeconds(timeLeftGame/6)
         timeClock += 1
         timeLeftDiv.innerHTML = timeClock + " AM"
+    }
+}
+const updatePoint = async() => {
+    while(true){
+        await timerInSeconds(timeLeftGame/100)
+        points += 1
     }
 }
 
@@ -562,6 +630,7 @@ const jumpscareIntervall = setInterval(sjekkJumpscare, 100)
 randomMovmentOfEnemy("fisk", 20 )
 randomMovmentOfEnemy("kriger", 20)
 randomMovmentOfEnemy("monster", 20)
+startGame()
 loosePower()
 
 HdørKnapp.addEventListener("click", () => {
