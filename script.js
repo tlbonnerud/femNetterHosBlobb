@@ -20,6 +20,8 @@ let timeLeftGame = 360
 let power = timeLeftGame*1.5
 let usage = 1
 let time = 0
+let spillSlutt = localStorage.getItem("spillFerdig") === "true"
+let poengsum = 0
 let points = 0
 
 
@@ -371,8 +373,24 @@ function toggleNoise() {
     document.getElementById("noise").classList.toggle("isHidden")
 }
 
+const batteryUsageDivs = document.getElementById("batteryUsage").children
+
+const oppdaterUsage = () => {
+    usage = 1
+    if (kameraState.oppe) usage++
+    for (const key of ["Hdør", "Ldør", "Hlys", "Llys"]) {
+        if (currentState[key]) usage++
+    }
+    usage = Math.min(usage, 4)
+
+    for (let i = 0; i < batteryUsageDivs.length; i++) {
+        batteryUsageDivs[i].classList.toggle("isHidden", i >= usage)
+    }
+}
+
 const toggleKamera = (kameraState) => {
     kameraState.oppe = !kameraState.oppe
+    oppdaterUsage()
     dørKnapper.classList.toggle("isHidden")
     kart.classList.toggle("isHidden")
 
@@ -386,9 +404,16 @@ const toggleKamera = (kameraState) => {
 }
 
 const stateSwitch = (state, key) => {
-    if (!kameraState.oppe){
+    if (!kameraState.oppe && !spillSlutt){
+        const side = key[0]
+        const erLys = key.endsWith("lys")
+
+        if (erLys && state[side + "dør"]) return
+
         state[key] = !state[key]
-        
+        if (!erLys && state[key]) state[side + "lys"] = false
+
+        oppdaterUsage()
         TrueChangePicture(currentState, bilder)
         console.log(currentState)
     }
@@ -460,7 +485,7 @@ const kameraBildeFor = (rom) => {
 }
 
 const randomMovmentOfEnemy = async (navn, difficullity) => {
-    while (true) {
+    while (!spillSlutt) {
         await timerInSeconds(difficullity)
         enemyPos[navn] = blobMove(enemyPos[navn]) // lagre den nye posisjonen
         oppdaterDørState()
@@ -476,7 +501,7 @@ const randomMovmentOfEnemy = async (navn, difficullity) => {
 const batteryPercentage = document.getElementById("batteryPercentage")
 
 const loosePower = async() => {
-    while(true){
+    while(!spillSlutt){
         await timerInSeconds(1)
         power -= usage
         batteryPercentage.innerHTML = Math.max(0, Math.round((100/(timeLeftGame*1.5))*power)) + "%"
@@ -493,7 +518,7 @@ const timeLeftDiv = document.getElementById("time")
 let timeClock = 0
 
 const updateTime = async() => {
-    while(true){
+    while(!spillSlutt){
         await timerInSeconds(timeLeftGame/6)
         timeClock += 1
         timeLeftDiv.innerHTML = timeClock + " AM"
@@ -516,6 +541,7 @@ const byttKameraVinkel = (rom) => {
 
 // Tegner skjermen på nytt: kamerabildet hvis kameraet er oppe, ellers kontoret
 const oppdaterBilde = () => {
+    if (spillSlutt) return
     if (kameraState.oppe) {
         byttKameraVinkel(kameraState.rom)
     } else {
@@ -541,6 +567,65 @@ function RandomizePosition() {
 
 
 
+
+const jumpscareTid = 5000
+const jumpscareBilder = {
+    fisk: "bilder/Scene1Hell/JumpscareBlobA.png",
+    monster: "bilder/Scene1Hell/JumpscareBlobB.png",
+    kriger: "bilder/Scene1Hell/JumpscareBlobC.png",
+}
+const dørStart = {
+    fisk: null,
+    monster: null,
+    kriger: null,
+}
+
+const visSluttskjerm = () => {
+    const sluttskjerm = document.createElement("div")
+    sluttskjerm.id = "sluttskjerm"
+    sluttskjerm.style.cssText = "position:fixed;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;background:black;color:white;z-index:9999;font-family:sans-serif"
+    sluttskjerm.innerHTML = `<h1>Game over</h1><p>Poengsum: ${localStorage.getItem("poengsum") || 0}</p>`
+    document.body.appendChild(sluttskjerm)
+}
+
+const avsluttSpill = () => {
+    localStorage.setItem("spillFerdig", "true")
+    localStorage.setItem("poengsum", poengsum)
+}
+
+const jumpscare = (navn) => {
+    spillSlutt = true
+    avsluttSpill()
+    document.getElementById("overlay").classList.add("isHidden")
+    dørKnapper.classList.add("isHidden")
+    kart.classList.add("isHidden")
+    kameraKnapp.classList.add("isHidden")
+    noise.classList.add("isHidden")
+    skjerm.style.backgroundColor = "black"
+    skjermDisp.src = jumpscareBilder[navn]
+    setTimeout(visSluttskjerm, 2000)
+}
+
+const sjekkJumpscare = () => {
+    if (spillSlutt) {
+        clearInterval(jumpscareIntervall)
+        return
+    }
+    for (const navn of ["fisk", "monster", "kriger"]) {
+        const side = enemyPos[navn] === "rom4" ? "L" : enemyPos[navn] === "rom7" ? "H" : null
+        if (side === null || currentState[side + "dør"]) {
+            dørStart[navn] = null
+            continue
+        }
+        if (dørStart[navn] === null) dørStart[navn] = Date.now()
+        if (Date.now() - dørStart[navn] > jumpscareTid) {
+            jumpscare(navn)
+            return
+        }
+    }
+}
+
+const jumpscareIntervall = setInterval(sjekkJumpscare, 100)
 
 randomMovmentOfEnemy("fisk", 20 )
 randomMovmentOfEnemy("kriger", 20)
@@ -588,3 +673,5 @@ cam6knapp.addEventListener("click", ()=>{
 
 
 const intervalId = setInterval(RandomizePosition, 83.33/2);
+
+if (spillSlutt) visSluttskjerm()
