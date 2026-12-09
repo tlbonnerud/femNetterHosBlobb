@@ -21,6 +21,59 @@ let usage = 1
 let time = 0
 
 
+import { api } from "./api"
+import { game_id_string } from "./api"
+
+
+async function completeGame() {
+  try {
+    await api.completeGame({
+      body: {
+        game_id: game_id_string,
+        score: finalScore,
+      },
+      responseStyle: "data",
+      throwOnError: true,
+      credentials: "include",
+    });
+    console.log("Complete");
+  } catch (e) {
+    console.error(e, "Error completing game");
+  }
+}
+window.addEventListener("beforeunload", (e) => {
+//   if (gameStarted && !gameOver) {
+//     gamePaused = true;
+    e.preventDefault();
+    e.returnValue = "";
+  }
+);
+async function startGame() {
+//   if (gameStarted) return;
+
+  try {
+    await api.startGame({
+      body: {
+        game_id: game_id_string,
+      },
+      responseStyle: "data",
+      throwOnError: true,
+      credentials: "include",
+    });
+    console.log("Starting game");
+  } catch (e) {
+    if (e.detail === "Invalid Credentials") {
+      window.location.href = "/auth";
+      return;
+    }
+    if (e.detail === "You have no tries left for this game!") {
+      alert("Du har brukt opp alle forsøkene dine!");
+    }
+    console.error(e, "Error starting game");
+    }
+}
+
+// i catch: e.detail === "Invalid Credentials"  ->  window.location.href = "/auth"
 
 const changePicture = (bilder,index) => {
     skjermDisp.src = bilder[index]
@@ -415,6 +468,8 @@ const loosePower = async() => {
     }
 }
 
+
+
 const byttKameraVinkel = (rom) => {
     kameraState.rom = rom
     const bilde = kameraBildeFor(rom)
@@ -472,3 +527,12 @@ cam5knapp.addEventListener("click", ()=>{
 cam6knapp.addEventListener("click", ()=>{
     byttKameraVinkel("rom6")
 })
+
+
+
+// det som sier at spillet er ferdig {
+await api.completeGame({
+    body: { game_id: game_id_string, score: final_score },
+    responseStyle: "data", throwOnError: true, credentials: "include",
+});
+//  }
