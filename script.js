@@ -311,8 +311,24 @@ function toggleNoise() {
     document.getElementById("noise").classList.toggle("isHidden")
 }
 
+const batteryUsageDivs = document.getElementById("batteryUsage").children
+
+const oppdaterUsage = () => {
+    usage = 1
+    if (kameraState.oppe) usage++
+    for (const key of ["Hdør", "Ldør", "Hlys", "Llys"]) {
+        if (currentState[key]) usage++
+    }
+    usage = Math.min(usage, 4)
+
+    for (let i = 0; i < batteryUsageDivs.length; i++) {
+        batteryUsageDivs[i].classList.toggle("isHidden", i >= usage)
+    }
+}
+
 const toggleKamera = (kameraState) => {
     kameraState.oppe = !kameraState.oppe
+    oppdaterUsage()
     dørKnapper.classList.toggle("isHidden")
     kart.classList.toggle("isHidden")
 
@@ -327,8 +343,15 @@ const toggleKamera = (kameraState) => {
 
 const stateSwitch = (state, key) => {
     if (!kameraState.oppe){
+        const side = key[0]               // "H" eller "L"
+        const erLys = key.endsWith("lys")
+
+        if (erLys && state[side + "dør"]) return   // kan ikke ha lys på mens døra er lukket
+
         state[key] = !state[key]
-        
+        if (!erLys && state[key]) state[side + "lys"] = false   // lukker du døra, skrus lyset på samme side av
+
+        oppdaterUsage()
         TrueChangePicture(currentState, bilder)
         console.log(currentState)
     }
