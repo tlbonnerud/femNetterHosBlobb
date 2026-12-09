@@ -21,6 +21,54 @@ let usage = 1
 let time = 0
 
 
+import { api, game_id_string } from "./api.js"
+
+let gameStarted = false
+let gameCompleted = false
+
+async function completeGame(score) {
+  if (!gameStarted || gameCompleted) return
+  gameCompleted = true
+  try {
+    await api.completeGame({
+      body: {
+        game_id: game_id_string,
+        score,
+      },
+      responseStyle: "data",
+      throwOnError: true,
+      credentials: "include",
+    });
+    console.log("Complete");
+  } catch (e) {
+    console.error(e, "Error completing game");
+  }
+}
+
+async function startGame() {
+  if (gameStarted) return
+  try {
+    await api.startGame({
+      body: {
+        game_id: game_id_string,
+      },
+      responseStyle: "data",
+      throwOnError: true,
+      credentials: "include",
+    });
+    gameStarted = true
+    console.log("Starting game");
+  } catch (e) {
+    if (e.detail === "Invalid Credentials") {
+      window.location.href = "/auth";
+      return;
+    }
+    if (e.detail === "You have no tries left for this game!") {
+      alert("Du har brukt opp alle forsøkene dine!");
+    }
+    console.error(e, "Error starting game");
+  }
+}
 
 
 
@@ -419,10 +467,12 @@ const loosePower = async() => {
     while(true){
         await timerInSeconds(1)
         power -= usage
-        batteryPercentage.innerHTML = Math.round((100/(timeLeftGame*1.5))*power) + "%"
-        if(power < 0){
+        batteryPercentage.innerHTML = Math.max(0, Math.round((100/(timeLeftGame*1.5))*power)) + "%"
+        if(power <= 0){
             console.log("you lost")
             currentState.tomForStrøm = true
+            completeGame(timeClock)
+            return
         }
     }
 }
@@ -477,6 +527,7 @@ function RandomizePosition() {
 randomMovmentOfEnemy("fisk", 20 )
 randomMovmentOfEnemy("kriger", 20)
 randomMovmentOfEnemy("monster", 20)
+startGame()
 loosePower()
 
 HdørKnapp.addEventListener("click", () => {
