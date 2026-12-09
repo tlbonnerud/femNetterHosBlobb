@@ -22,6 +22,8 @@ let time = 0
 
 
 
+
+
 const changePicture = (bilder,index) => {
     skjermDisp.src = bilder[index]
     console.log("hello?")
@@ -62,7 +64,7 @@ const timerInSeconds = (seconds) => {
             }
             // const secondsLeft = Math.ceil(remainingMS/1000)
             const secondsLeft = Math.floor(remainingMS/1000)
-            console.log(`secods left: ${secondsLeft}`)
+            console.log(`seconds left: ${secondsLeft}`)
 
         }, 250)
     })
@@ -410,16 +412,33 @@ const randomMovmentOfEnemy = async (navn, difficullity) => {
         console.log(navn, enemyPos[navn])
     }
 }
+
+const batteryPercentage = document.getElementById("batteryPercentage")
+
 const loosePower = async() => {
     while(true){
         await timerInSeconds(1)
         power -= usage
+        batteryPercentage.innerHTML = Math.round((100/(timeLeftGame*1.5))*power) + "%"
         if(power < 0){
             console.log("you lost")
             currentState.tomForStrøm = true
         }
     }
 }
+
+const timeLeftDiv = document.getElementById("time")
+let timeClock = 0
+
+const updateTime = async() => {
+    while(true){
+        await timerInSeconds(timeLeftGame/6)
+        timeClock += 1
+        timeLeftDiv.innerHTML = timeClock + " AM"
+    }
+}
+
+updateTime()
 
 const byttKameraVinkel = (rom) => {
     kameraState.rom = rom
